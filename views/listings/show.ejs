@@ -3,34 +3,35 @@
 </script>
 <% layout("/layouts/boilerplate") %>
 <div class="row mt-3">
-    <div class="col-8 offset-3">
+    <div class="col-12 col-md-8 offset-md-2 col-lg-6 offset-lg-3">
         <h3><%= listing.title %></h3>
     </div>
-    <div class="card col-6 offset-3 show-card listing-card">
-        <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
-        <div class="card-text">
-            <p class="card-text"> Owned By : <i><%= listing.owner.username %></i></p>
 
-            <p class="card-text"> <%= listing.description %> </p>   
-            <p class="card-text"> &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "N/A" %></p>
-            <P class="card-text"> <%= listing.location %></P>
-            <p class="card-text"> <%= listing.country %></p>
+    <div class="card col-12 col-md-8 offset-md-2 col-lg-6 offset-lg-3 show-card listing-card">
+        <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
+        <div class="card-body">
+            <p class="card-text">Owned By : <i><%= listing.owner.username %></i></p>
+            <p class="card-text"><%= listing.description %></p>
+            <p class="card-text">&#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "N/A" %></p>
+            <p class="card-text"><%= listing.location %></p>
+            <p class="card-text"><%= listing.country %></p>
         </div>
     </div>
-    <br>
-    <% if(currUser && currUser._id.equals(listing.owner._id)){ %>
 
-        <div class="btns">
-            <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn">
-                Edit
-            </a>
-            <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE">
-                <button class="btn btn-dark offset-5">Delete</button>
-            </form>
+    <% if(currUser && currUser._id.equals(listing.owner._id)){ %>
+        <div class="col-12 col-md-8 offset-md-2 col-lg-6 offset-lg-3 mt-3">
+            <div class="btns d-flex flex-wrap gap-2 align-items-center">
+                <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark edit-btn px-4">
+                    Edit
+                </a>
+                <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="m-0">
+                    <button class="btn btn-dark px-4">Delete</button>
+                </form>
+            </div>
         </div>
-        
     <% } %>
-    <div class="col-8 offset-3 mb-3">
+
+    <div class="col-12 col-md-8 offset-md-2 col-lg-6 offset-lg-3 mb-3">
         <% if(currUser) { %>
             <hr/>
             <h4>Leave a Review</h4>
@@ -52,66 +53,76 @@
                     </fieldset>
                 </div>
                 <div class="mb-3 mt-3">
-                    <label for="comment" class="form-label">
-                        Comment
-                    </label>
+                    <label for="comment" class="form-label">Comment</label>
                     <textarea 
-                    name="review[comment]" 
-                    id="comment" 
-                    cols="30" 
-                    rows="5" 
-                    class="form-control"
-                    required
+                        name="review[comment]" 
+                        id="comment" 
+                        rows="4" 
+                        class="form-control"
+                        required
                     ></textarea>
                     <div class="invalid-feedback">Please add some comment for review</div>
                 </div>
-                <button class="btn btn-outline-dark ">Submit</button>
+                <button class="btn btn-outline-dark">Submit</button>
             </form>
         <% } %>
-        <hr/>
 
-        <% if(listing.reviews.length > 0) { %> 
-            <div class="row">
-                <p> <b>All Reviews </b></p>
+        <% if(listing.reviews.length > 0) { %>
+            <hr/>
+            <div class="row g-3">
+                <div class="col-12">
+                    <p class="mb-1"><b>All Reviews</b></p>
+                </div>
                 <% for (review of listing.reviews) { %>
-                    <div class="card col-5 ms-3 mb-3">
-                        <div class="card-body">
-                            <h6 class="card-title"> <b>@<%= review.author.username %> </b> </h6>
-                            <p class="starability-result card-text" data-rating ="<%= review.rating %>" > </p>
-                            <p class="card-text"><%= review.comment %></p>
+                    <div class="col-12 col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title"><b>@<%= review.author.username %></b></h6>
+                                <p class="starability-result card-text" data-rating="<%= review.rating %>"></p>
+                                <p class="card-text"><%= review.comment %></p>
+                            </div>
+                            <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+                                <form method="post" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                                    <button class="btn btn-dark btn-sm">Delete</button>
+                                </form>
+                            </div>
                         </div>
-                        <form class="mb-3" method="post" action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
-                            <button class="btn btn-dark btn-sm">Delete</button>
-                        </form>
                     </div>
                 <% } %>
             </div>
         <% } %>
     </div>
-    <div class="col-6 offset-3 mb-3">
+
+    <div class="col-12 col-md-8 offset-md-2 col-lg-6 offset-lg-3 mb-3">
+        <hr/>
         <h3>Where you'll be</h3>
         <div id="bla-bla">
-            <div id="map"></div>
+            <div id="map" style="width: 100%; height: 300px; border-radius: 10px;"></div>
             <script>
-                let map = L.map('map').setView([listing.geometry.coordinates[1], listing.geometry.coordinates[0]], 13);
+                (function () {
+                    const coords = <%- JSON.stringify(listing.geometry.coordinates) %>;
+                    const listingLocation = <%- JSON.stringify(listing.location) %>;
 
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 15,
-                    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                }).addTo(map);
+                    const map = L.map('map').setView([coords[1], coords[0]], 13);
 
-                console.log(listing.geometry.coordinates);
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 15,
+                        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                    }).addTo(map);
 
-                //latitude and longitude
-                L.marker([listing.geometry.coordinates[1], listing.geometry.coordinates[0]])
-                    .addTo(map)
-                    .bindPopup(`<h5>${listing.location}</h5><h6>Here is your booking</h6>`)
-                    .openPopup();
+                    L.marker([coords[1], coords[0]])
+                        .addTo(map)
+                        .bindPopup(`<h5>${listingLocation}</h5><h6>Here is your booking</h6>`)
+                        .openPopup();
+
+                    window.addEventListener('resize', () => {
+                        map.invalidateSize();
+                    });
+                })();
             </script>
         </div>
     </div>
 </div>
-
 
 
 
