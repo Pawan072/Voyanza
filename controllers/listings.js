@@ -227,9 +227,7 @@ module.exports.updateListing = async (req, res) => {
                 coordinates: [coords.lon, coords.lat]
             };
             listing.markModified("geometry");
-            console.log("New geometry set [lon, lat]:", listing.geometry.coordinates);
         } else {
-            console.log("Geocoding failed for:", primaryQuery, "| fallback:", fallbackQuery);
             req.flash("error", "Could not pinpoint exact map coordinates for this address.");
         }
     }
